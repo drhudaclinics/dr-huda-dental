@@ -12,6 +12,11 @@ assert app.count('<script>\n"use strict";')==1
 app=app.replace('<script>\n"use strict";',inject+'<script>\n"use strict";',1)
 if not app.lstrip().lower().startswith('<!doctype'):
     app='<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n<meta name="robots" content="noindex,nofollow">\n</head>\n<body>\n'+app+'\n</body>\n</html>\n'
+# build stamp: the app compares it with system/version.json and offers a refresh when a newer version is published
+import datetime,json
+BUILD=datetime.datetime.utcnow().strftime('%Y%m%d%H%M%S')
+app=app.replace(inject,inject+'<script>window.APP_BUILD="%s";</script>\n'%BUILD,1)
+open(os.path.join(out,'system','version.json'),'w').write(json.dumps({'v':BUILD}))
 open(os.path.join(out,'system','index.html'),'w',encoding='utf-8').write(app)
 for f in ('firebase-shim.js','firebase-config.js','app-login.html'):shutil.copy(os.path.join(here,f),os.path.join(out,'system',f))
 shutil.copy(os.path.join(root,'website','index.html'),os.path.join(out,'index.html'))

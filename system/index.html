@@ -84,6 +84,7 @@ small.cur{font-size:.72em;color:var(--ink-3);font-weight:500;margin-inline-start
 .top-title h1{font-size:23px}
 .top-title p{margin:0;font-size:12.5px;color:var(--ink-3)}
 .net-st{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;font-size:11.5px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.net-st[hidden]{display:none}
+.ver-bar{position:fixed;inset-inline:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:250;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px 10px 14px;border-radius:14px;background:var(--ink,#0F201E);color:var(--surface,#fff);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:14px;max-width:520px;margin-inline:auto}
 .cd-box{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}.cd-nums{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.cd-nums b{display:block;font-size:20px}.cd-nums span{font-size:11.5px;color:var(--ink-3)}.cd-nums .bad b{color:var(--bad)}
 .cd-strip{display:flex;flex-wrap:wrap;gap:3px;direction:ltr}.cd-strip i,.cd-leg i{width:12px;height:12px;border-radius:3px;display:inline-block}.cd-work{background:var(--ch,var(--good))}.cd-closed{background:var(--bad-soft);box-shadow:inset 0 0 0 1.5px var(--bad)}.cd-off{background:var(--line)}.cd-before{background:transparent;box-shadow:inset 0 0 0 1px var(--line-2)}
 .cd-leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}.cd-leg span{display:inline-flex;align-items:center;gap:5px}.cd-box summary{cursor:pointer;font-size:12.5px;color:var(--ink-2)}
@@ -752,6 +753,7 @@ html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-shim.js"></script>
+<script>window.APP_BUILD="20261202070547";</script>
 <script>
 "use strict";
 /* ---------- Constants ---------- */
@@ -1516,9 +1518,9 @@ const testCard=()=>{if(!canOwn())return '';const on=testMode();
    <p class="muted" style="margin:0">للحفظ والتعديل يحتاج الزائر صلاحية تعديل من زر <b>Share</b> في claude.ai. من يملك صلاحية مشاهدة فقط يرى كل شيء لكن لا يستطيع الحفظ.</p>
    <p class="bad-t" style="margin:0">تنبيه: في هذا الوضع تظهر أسماء المرضى والديون والأرباح لكل من يفتح الرابط. أوقفه قبل إدخال البيانات الحقيقية.</p>
    <div><button class="btn ${on?'danger':'primary'}" data-act="${on?'testOff':'testOn'}">${on?'إيقاف وضع التجربة':'تفعيل وضع التجربة'}</button></div></section>`};
-PAGES.prefs=()=>{
+PAGES.prefs=()=>{const verLine=`<p class="muted" style="font-size:12.5px;margin:0">نسخة النظام: <b dir="ltr">${appBuildLabel()}</b> · <a href="#" data-act="verCheck">تأكد من وجود تحديث</a></p>`;
   const samples=COLS.reduce((s,c)=>s+all(c).filter(x=>x.sample).length,0);const total=COLS.reduce((s,c)=>s+S[c].size,0);
-  return testCard()+`<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>حفظ البيانات</h3>
+  return testCard()+`<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>حفظ البيانات</h3>${verLine}
    ${Store.mode==='cloud'?`${window.STANDALONE?`<p style="margin:0">البيانات محفوظة في قاعدة بيانات Firebase الخاصة بالعيادات، ويدخل لها فقط المالك والبريد الإلكتروني المسموح له من «دعوة للدخول». أنت داخل بـ <span dir="ltr">${esc(window.huda?window.huda.email():'')}</span>.</p>`:''}<p style="margin:0${window.STANDALONE?';display:none':''}">البيانات محفوظة في قاعدة بيانات هذه الصفحة على claude.ai، ويراها ويعدّلها كل من تشاركهم الصفحة بصلاحية «مساهم» أو أعلى (مثل السكرتارية). الأشخاص بصلاحية «مشاهد» يرون فقط ولا يعدّلون.</p>`:`<div class="mode-banner">الصفحة تعمل الآن بوضع محلي: البيانات على هذا المتصفح فقط. افتحها من claude.ai بعد تسجيل الدخول لتُحفظ مركزياً.</div>`}
    <p class="muted" style="margin:0">عدد السجلات: ${fmt(total)} من أصل 25,000 سجل متاح.</p></section>
   <section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>النسخ الاحتياطي</h3><p class="muted" style="margin:0">احتفظ بنسخة دورية من كل البيانات في ملف، ويمكن استرجاعها لاحقاً.</p>
@@ -2195,6 +2197,7 @@ function orthoWireModal(tid){const t=get('treatments',tid);if(!t)return;const ss
 ACTIONS.orWire=d=>orthoWireModal(d.tid);
 /* quick choice under a field: fills an input, or adds a line to a text box */
 ACTIONS.qkAdd=(d,el)=>{const f=document.getElementById(d.f);if(!f)return;if(f.tagName==='TEXTAREA'){const cur=f.value.trim();f.value=cur?(cur.includes(d.v)?cur:cur+'، '+d.v):d.v}else f.value=d.v;f.dispatchEvent(new Event('input',{bubbles:true}));el.classList.add('on');setTimeout(()=>el.classList.remove('on'),500)};
+ACTIONS.verCheck=async(d,el)=>{verBanner=null;document.querySelector('.ver-bar')?.remove();await checkVersion();if(!document.querySelector('.ver-bar'))toast('عندك آخر نسخة ('+appBuildLabel()+')','good')};
 ACTIONS.orSet=(d,el)=>{const inp=el.closest('form')?.querySelector('#f_'+d.f);if(inp){inp.value=d.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.classList.add('or-flash');setTimeout(()=>inp.classList.remove('or-flash'),600)}};
 function sessionForm(tid,pre){
   const t=get('treatments',tid);if(!t)return;const perS=isPerSession(t);pre=pre||{};if(!pre.apptId){const ta=all('appointments').filter(a=>a.patientId===t.patientId&&a.date===TODAY&&!['cancelled','done','noshow'].includes(a.status)&&(a.treatmentId===t.id||(!a.treatmentId&&a.clinicId===t.clinicId))).sort(byTime)[0];if(ta){pre=Object.assign({apptId:ta.id,doctorId:ta.doctorId||'',chair:ta.chair||''},pre)}}const money_=seeMoney();const bal=tBal(t);pre=pre||{};const nC=chairCount(t.clinicId);const lastChair=String(((t.sessions||[]).slice(-1)[0]||{}).chair||t.chair||'');
@@ -4043,6 +4046,15 @@ ACTIONS.cpExport=async()=>{const rg=drRange();const P=clinicPerf(rg);const q=v=>
   const L=[['أداء العيادات',rangeLabel(rg)].map(q).join(','),'',H.map(q).join(',')].concat(P.rows.map(r=>[r.rank,(get('clinics',r.id)||{}).name||'',r.score,gradeOf(r.score)[0]].concat(P.withProfit?[r.net,r.revenueM,r.costM]:[]).concat([r.workDays,r.closedDays,r.offDays,Math.round(r.collPerDay),r.collected,r.cash,r.billed,r.collRate==null?'':Math.round(r.collRate*100)+'%',Math.round(r.points*10)/10,r.visits,r.newPts,r.att,r.nos,r.late,r.owed,r.fails]).map(q).join(',')));
   await saveFile(`أداء-العيادات-${rg[0]}-${rg[1]}.csv`,'﻿'+L.join('\n'),'text/csv')};
 
+/* ---------- New version available: phones and the app keep the old copy for a while; this tells the user and refreshes in one tap ---------- */
+const appBuildLabel=()=>{const v=window.APP_BUILD||'';return v?`${v.slice(6,8)}/${v.slice(4,6)} ${v.slice(8,10)}:${v.slice(10,12)}`:'محلية'};
+let verBanner=null;
+async function checkVersion(){if(!window.STANDALONE||!window.APP_BUILD||verBanner)return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();
+    if(j&&j.v&&j.v>window.APP_BUILD){verBanner=document.createElement('div');verBanner.className='ver-bar';verBanner.setAttribute('role','status');
+      verBanner.innerHTML=`<span>${ic('check',16)} نزلت نسخة جديدة من النظام</span><button type="button" class="btn sm primary" id="ver-go">تحديث الآن</button>`;document.body.appendChild(verBanner);
+      verBanner.querySelector('#ver-go').onclick=()=>{if(NET.pending&&!confirm('أكو تعديل بعده ينحفظ، تحدّث بعد ما يخلص؟'))return;location.reload()}}}catch(e){}}
+setTimeout(checkVersion,4000);setInterval(checkVersion,3*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* ---------- Forms ---------- */
 /* ---------- Suppliers: purchase lists with items, payments per list, balances ---------- */
 const byDate=(a,b)=>(a.date||'').localeCompare(b.date||'')||(a.createdAt||'').localeCompare(b.createdAt||'');
