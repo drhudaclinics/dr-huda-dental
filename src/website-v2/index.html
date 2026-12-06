@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عيادات د. هدى ياسين لطب وجراحة الأسنان</title>
 <meta name="description" content="عيادات د. هدى ياسين لطب وجراحة الأسنان: فحص وتشخيص، حشوات تجميلية، علاج العصب، تيجان زيركون، تقويم، زراعة وتجميل. احجز موعدك أونلاين أو عبر الواتساب.">
-<meta name="theme-color" content="#0c3a35">
+<meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://drhudaclinics.github.io/dr-huda-dental/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_IQ">
@@ -220,6 +220,63 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-2)}
 /* reveal animation */
 .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.float-card{animation:none}html{scroll-behavior:auto}}
+
+/* ===== theme: black · green · white (inspired palette) ===== */
+:root{--emerald:#000;--emerald-2:#141414;--emerald-3:#76b900;--gold:#76b900;--gold-2:#8fd400;--gold-soft:rgba(118,185,0,.14);
+  --ivory:#0a0a0a;--paper:#121212;--ink:#ffffff;--ink-2:#c8c8c8;--ink-3:#8c8c8c;--line:#2a2a2a;--line-2:#1c1c1c;--radius:4px;
+  --shadow:0 0 0 1px #222,0 24px 48px -28px rgba(0,0,0,.9);--shadow-sm:0 0 0 1px #222;--head:'IBM Plex Sans Arabic',system-ui,sans-serif;--g:#76b900;--g2:#8fd400}
+body{background:var(--ivory);color:var(--ink);font-weight:400}
+::selection{background:var(--g);color:#000}
+h1,h2,h3,h4{font-family:var(--head);font-weight:700;letter-spacing:-.2px}
+.btn{border-radius:3px;font-weight:700;letter-spacing:.2px}
+.btn.gold,.btn.em{background:var(--g);color:#000;box-shadow:none;border-color:var(--g)}.btn.gold:hover,.btn.em:hover{background:var(--g2);border-color:var(--g2);box-shadow:0 0 0 4px rgba(118,185,0,.18)}
+.btn.ghost{border-color:#3a3a3a;color:#fff;background:transparent}.btn.ghost:hover{border-color:var(--g);color:var(--g)}
+.btn.glass{background:transparent;border:1px solid #fff;color:#fff;backdrop-filter:none}.btn.glass:hover{background:#fff;color:#000}
+.btn.wa{border-radius:3px}
+#top{background:rgba(0,0,0,.88);border-bottom:1px solid #1f1f1f}#top.scrolled{border-color:#2a2a2a;box-shadow:none}
+.logo b{color:#fff}.logo small{color:var(--ink-3)}
+.links a{color:#d0d0d0;border-radius:3px}.links a:hover{background:transparent;color:var(--g);box-shadow:inset 0 -2px 0 var(--g)}
+.hero{background:radial-gradient(900px 520px at 85% -10%,rgba(118,185,0,.22),transparent 60%),linear-gradient(180deg,#000 0%,#050505 100%)}
+.hero::after{background:var(--ivory)}
+.hero h1 em{color:var(--g);font-style:normal}
+.eyebrow,.sec-head .eyebrow{color:var(--g);letter-spacing:.3px}.eyebrow::before{background:var(--g);height:2px}
+.trust span{color:#d6d6d6}
+.ph{background:linear-gradient(135deg,#151515,#0d0d0d);border:1px solid #232323;border-radius:4px}.ph.dark{background:linear-gradient(135deg,#0e1a00,#050505)}
+.ph .ph-art{color:var(--g);opacity:.55}.ph .ph-tag{background:rgba(0,0,0,.75);color:#ddd;border:1px solid #2a2a2a;border-radius:2px}
+.float-card{background:#111;border:1px solid #2a2a2a;color:#fff;border-radius:4px;box-shadow:0 20px 40px -20px #000}.float-card b{color:var(--g)}
+section.band{border-top:1px solid #161616}
+section.band[style*="var(--paper)"]{background:var(--paper)!important}
+.sec-head h2{color:#fff}.sec-head p{color:var(--ink-2)}
+.stats .stat{background:#111;border:1px solid #222;border-top:3px solid var(--g);border-radius:4px}.stat b{color:#fff}.stat i{color:var(--g)}
+.svc-filter button{border-radius:3px;background:#111;border-color:#2a2a2a;color:#cfcfcf}.svc-filter button.on{background:var(--g);border-color:var(--g);color:#000}
+.svc{background:#111;border:1px solid #222;border-top:3px solid var(--g);border-radius:4px}.svc:hover{border-color:#333;border-top-color:var(--g2);transform:translateY(-3px);box-shadow:0 20px 40px -26px rgba(118,185,0,.45)}
+.svc .tag{background:rgba(118,185,0,.12);color:var(--g);border-radius:2px}.svc a.more{color:var(--g)}
+.feat>div{background:#111;border:1px solid #222;border-radius:4px}.feat>div>i{background:rgba(118,185,0,.12);color:var(--g);border-radius:3px}
+.steps .step{background:#111;border:1px solid #222;border-radius:4px}.step::before{background:var(--g);color:#000;border-radius:3px;box-shadow:none}
+.pay-band{background:linear-gradient(135deg,#0f1a00,#000 70%);border:1px solid #233b00;border-radius:4px}.pay-band::before{opacity:.25}
+.methods span,.methods b{border-radius:3px}
+.clinic{background:#111;border:1px solid #222;border-radius:4px}.clinic .map{border-bottom:1px solid #222;filter:grayscale(.35) contrast(1.05)}
+.gal-filter button{border-radius:3px;background:#111;border-color:#2a2a2a;color:#cfcfcf}.gal-filter button[aria-selected=true]{background:var(--g);border-color:var(--g);color:#000}
+.ba{background:#111;border:1px solid #222;border-radius:4px}.ba-line::after{color:#000;background:var(--g)}
+.book-card{background:#111;border:1px solid #232323;border-top:3px solid var(--g);border-radius:4px}
+.f input,.f select,.f textarea{background:#0a0a0a;border-color:#2e2e2e;color:#fff;border-radius:3px}.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--g);box-shadow:0 0 0 3px rgba(118,185,0,.2)}
+.f label{color:#e6e6e6}.f input::placeholder,.f textarea::placeholder{color:#6f6f6f}
+.days button,.times button{background:#0a0a0a;border-color:#2e2e2e;color:#fff;border-radius:3px}
+.days button[aria-checked=true],.times button[aria-checked=true]{background:var(--g);border-color:var(--g);color:#000}.days button[aria-checked=true] small{color:#1a2a00}
+.when span{background:#0a0a0a;border-color:#2e2e2e;border-radius:3px}.when input:checked+span{background:var(--g);border-color:var(--g);color:#000}
+.done i{background:rgba(118,185,0,.15);color:var(--g)}
+.faq details{background:#111;border:1px solid #222;border-radius:4px}.faq details[open]{border-color:#2f4a00}.faq summary{color:#fff}
+footer{background:#000;border-top:1px solid #1d1d1d}
+.mbar{background:rgba(0,0,0,.92);border-top:1px solid #222}
+.pk-sheet .pk-box{background:#111}
+.hero::after{display:none}.hero-in{padding-bottom:80px}.hero{border-bottom:1px solid #1d1d1d}
+.hero-media .ph{border-radius:4px!important}.hero-media .ph::before,.hero-media .ph::after{border-radius:4px}
+.stats{margin-top:-40px;position:relative;z-index:2}
+.sec-head h2{font-size:clamp(26px,3.2vw,40px)}
+.clinic .acts .btn{border-radius:3px}
+@media (max-width:600px){.hero-cta{display:grid;grid-template-columns:1fr;gap:10px}.hero-cta .btn{width:100%}
+ .stats .stat{flex-direction:column;align-items:flex-start;gap:10px;padding:14px}.stats .stat b{font-size:18px}.stats .stat span,.stats .stat small{line-height:1.5}
+ .trust{gap:10px 16px}.sec-head h2{line-height:1.35}}
 </style>
 </head>
 <body>
@@ -300,19 +357,7 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-2)}
  </div>
 </section>
 
-<section class="band" id="journey">
- <div class="wrap">
-  <div class="sec-head rv"><span class="eyebrow">رحلتك معنا</span><h2>أربع خطوات بسيطة</h2></div>
-  <div class="steps">
-   <div class="step rv"><h4>احجز موعدك</h4><p>من الموقع أو الواتساب، وتختار العيادة واليوم المناسب.</p></div>
-   <div class="step rv"><h4>فحص وتشخيص</h4><p>فحص شامل وخطة علاج مكتوبة بالكلفة وعدد الجلسات.</p></div>
-   <div class="step rv"><h4>العلاج</h4><p>جلسات منظمة مع تذكير قبل كل موعد.</p></div>
-   <div class="step rv"><h4>المتابعة</h4><p>نطمئن عليك بعد العلاج ونذكرك بالفحص الدوري.</p></div>
-  </div>
- </div>
-</section>
-
-<section class="band" style="padding-top:0">
+<section class="band" id="tour" style="padding-top:0">
  <div class="wrap">
   <div class="sec-head rv"><span class="eyebrow">جولة في عياداتنا</span><h2>مكان مريح ومجهز</h2></div>
   <div class="tour rv"><div class="ph" data-img="tour1"><svg class="ph-art"><use href="#ph-chair"/></svg><span class="ph-tag">صورة مؤقتة · الاستقبال</span></div><div class="ph dark" data-img="tour2"><svg class="ph-art"><use href="#ph-tooth"/></svg><span class="ph-tag">صورة مؤقتة · غرفة العلاج</span></div><div class="ph" data-img="tour3"><svg class="ph-art"><use href="#ph-tooth"/></svg><span class="ph-tag">صورة مؤقتة · التعقيم</span></div><div class="ph dark" data-img="tour4"><svg class="ph-art"><use href="#ph-chair"/></svg><span class="ph-tag">صورة مؤقتة · الأشعة</span></div><div class="ph" data-img="tour5"><svg class="ph-art"><use href="#ph-tooth"/></svg><span class="ph-tag">صورة مؤقتة · الفريق</span></div></div>
@@ -326,6 +371,22 @@ footer a{text-decoration:none}footer a:hover{color:var(--gold-2)}
   <div class="gal-grid" id="gal-grid"></div>
  </div>
 </section>
+
+<section class="band" id="journey">
+ <div class="wrap">
+  <div class="sec-head rv"><span class="eyebrow">رحلتك معنا</span><h2>أربع خطوات بسيطة</h2></div>
+  <div class="steps">
+   <div class="step rv"><h4>احجز موعدك</h4><p>من الموقع أو الواتساب، وتختار العيادة واليوم المناسب.</p></div>
+   <div class="step rv"><h4>فحص وتشخيص</h4><p>فحص شامل وخطة علاج مكتوبة بالكلفة وعدد الجلسات.</p></div>
+   <div class="step rv"><h4>العلاج</h4><p>جلسات منظمة مع تذكير قبل كل موعد.</p></div>
+   <div class="step rv"><h4>المتابعة</h4><p>نطمئن عليك بعد العلاج ونذكرك بالفحص الدوري.</p></div>
+  </div>
+ </div>
+</section>
+
+
+
+
 
 <section class="band" id="payment" style="padding-top:0">
  <div class="wrap"><div class="pay-band rv">
