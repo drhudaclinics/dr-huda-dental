@@ -84,6 +84,7 @@ small.cur{font-size:.72em;color:var(--ink-3);font-weight:500;margin-inline-start
 .top-title h1{font-size:23px}
 .top-title p{margin:0;font-size:12.5px;color:var(--ink-3)}
 .net-st{display:inline-flex;align-items:center;gap:5px;margin-inline-start:6px;font-size:11.5px;font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.net-st[hidden]{display:none}
+.pc-edit{cursor:pointer;border:1px dashed var(--line);background:transparent;font:inherit;font-size:12.5px;color:var(--ink-3)}.ple{z-index:320}.ple-l{overflow-y:auto;padding:0 12px 8px;display:grid;gap:6px}.ple-l{overflow-x:hidden}.ple-r{display:grid;grid-template-columns:minmax(0,1fr) 38px 38px;gap:6px;align-items:center}.ple-r input{width:100%;min-width:0;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;background:var(--surface-2);color:var(--ink)}.ple-r .icon-btn{width:38px;height:38px;flex:none;display:grid;place-items:center;font-size:16px}.ple-r .icon-btn:disabled{opacity:.3}.ple-r .icon-btn.danger{color:var(--bad)}.ple-f{display:flex;gap:8px;align-items:center;padding:10px 12px 14px;border-top:1px solid var(--line-2);flex-wrap:wrap}
 .chk-all{display:flex;gap:6px;margin-bottom:6px}.chk-all .chip{cursor:pointer;border:1px solid var(--line);font:inherit;font-size:12.5px}
 .pt-rename{width:32px;height:32px;vertical-align:middle;margin-inline-start:6px}
 .sess-rmk{font-size:12px;color:var(--ink-2);background:var(--surface-2);border-radius:8px;padding:3px 8px;margin-top:3px;white-space:pre-wrap}.pn-row .s{font-size:12px}
@@ -759,7 +760,7 @@ html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-shim.js"></script>
-<script>window.APP_BUILD="20261223093038";</script>
+<script>window.APP_BUILD="20261223150556";</script>
 <script>
 "use strict";
 /* ---------- Constants ---------- */
@@ -1261,7 +1262,7 @@ const delta=(cur,prev,invert)=>{if(!prev)return '';const d=Math.round((cur-prev)
 const secHead=(t,p,actions='')=>`<div class="sec-head"><div><h3>${t}</h3>${p?`<p>${p}</p>`:''}</div><div class="toolbar">${actions}</div></div>`;
 const seg=(act,cur,items)=>`<div class="seg" role="tablist">${items.map(([k,l,n])=>`<button role="tab" aria-selected="${cur===k}" class="${cur===k?'on':''}" data-act="${act}" data-v="${k}">${l}${n!=null?` <b>${n}</b>`:''}</button>`).join('')}</div>`;
 function refreshLists(){
-  $('#lists').innerHTML=`${catDatalists()}${orthoDatalists()}${optDatalists()}<datalist id="dl-procs">${PROCS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl-works">${LAB_WORKS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl-patients">${all('patients').filter(p=>isAdmin()||pf(p)||(roleClinicIds()||[]).includes(p.clinicId)).sort(byName).map(p=>`<option value="${esc(patientLabel(p))}">`).join('')}</datalist>`;
+  $('#lists').innerHTML=`${catDatalists()}${orthoDatalists()}${optDatalists()}<datalist id="dl-procs">${allProcNames().map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl-works">${LAB_WORKS.map(p=>`<option value="${esc(p)}">`).join('')}</datalist><datalist id="dl-patients">${all('patients').filter(p=>isAdmin()||pf(p)||(roleClinicIds()||[]).includes(p.clinicId)).sort(byName).map(p=>`<option value="${esc(patientLabel(p))}">`).join('')}</datalist>`;
 }
 
 /* ---------- Chart: 6-month revenue vs cost (months run right-to-left) ---------- */
@@ -1528,9 +1529,9 @@ const testCard=()=>{if(!canOwn())return '';const on=testMode();
    <p class="muted" style="margin:0">للحفظ والتعديل يحتاج الزائر صلاحية تعديل من زر <b>Share</b> في claude.ai. من يملك صلاحية مشاهدة فقط يرى كل شيء لكن لا يستطيع الحفظ.</p>
    <p class="bad-t" style="margin:0">تنبيه: في هذا الوضع تظهر أسماء المرضى والديون والأرباح لكل من يفتح الرابط. أوقفه قبل إدخال البيانات الحقيقية.</p>
    <div><button class="btn ${on?'danger':'primary'}" data-act="${on?'testOff':'testOn'}">${on?'إيقاف وضع التجربة':'تفعيل وضع التجربة'}</button></div></section>`};
-PAGES.prefs=()=>{const verLine=`<p class="muted" style="font-size:12.5px;margin:0">نسخة النظام: <b dir="ltr">${appBuildLabel()}</b> · <a href="#" data-act="verCheck">تأكد من وجود تحديث</a></p>`;
+PAGES.prefs=()=>{const procCard=isAdmin()?`<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>قوائم أسماء العلاجات</h3><p class="muted" style="margin:0;font-size:13px">الأسماء اللي تطلع كاختيار سريع بشاشة العلاج. عدّلها، أضف عليها، أو امسح منها.</p><div style="display:flex;flex-wrap:wrap;gap:8px">${TX_CATS.filter(([k])=>k!=='other').map(([k,l])=>`<button class="btn sm" data-act="procListEdit" data-k="${k}">${ic('edit',14)} ${esc(l)} <span class="chip">${procList(k).length}</span></button>`).join('')}</div></section>`:'';const verLine=`<p class="muted" style="font-size:12.5px;margin:0">نسخة النظام: <b dir="ltr">${appBuildLabel()}</b> · <a href="#" data-act="verCheck">تأكد من وجود تحديث</a></p>`;
   const samples=COLS.reduce((s,c)=>s+all(c).filter(x=>x.sample).length,0);const total=COLS.reduce((s,c)=>s+S[c].size,0);
-  return testCard()+`<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>حفظ البيانات</h3>${verLine}
+  return testCard()+procCard+`<section class="card pad" style="display:flex;flex-direction:column;gap:10px"><h3>حفظ البيانات</h3>${verLine}
    ${Store.mode==='cloud'?`${window.STANDALONE?`<p style="margin:0">البيانات محفوظة في قاعدة بيانات Firebase الخاصة بالعيادات، ويدخل لها فقط المالك والبريد الإلكتروني المسموح له من «دعوة للدخول». أنت داخل بـ <span dir="ltr">${esc(window.huda?window.huda.email():'')}</span>.</p>`:''}<p style="margin:0${window.STANDALONE?';display:none':''}">البيانات محفوظة في قاعدة بيانات هذه الصفحة على claude.ai، ويراها ويعدّلها كل من تشاركهم الصفحة بصلاحية «مساهم» أو أعلى (مثل السكرتارية). الأشخاص بصلاحية «مشاهد» يرون فقط ولا يعدّلون.</p>`:`<div class="mode-banner">الصفحة تعمل الآن بوضع محلي: البيانات على هذا المتصفح فقط. افتحها من claude.ai بعد تسجيل الدخول لتُحفظ مركزياً.</div>`}
    <p class="muted" style="margin:0">عدد السجلات: ${fmt(total)} من أصل 25,000 سجل متاح.</p></section>
   <section class="card pad" style="display:flex;flex-direction:column;gap:12px"><h3>النسخ الاحتياطي</h3><p class="muted" style="margin:0">احتفظ بنسخة دورية من كل البيانات في ملف، ويمكن استرجاعها لاحقاً.</p>
@@ -3473,10 +3474,33 @@ function catReportCard(month,cid){const rows=catStats(month,cid);const mx=Math.m
     <div class="cat-s"><span>${r.tx} علاج جديد · ${r.patients.size} مريض</span><span>قيمة الأعمال ${fmt(r.value)}</span><span class="${r.remaining?'bad-t':''}">ديون متبقية ${fmt(r.remaining)}${r.open?' ('+r.open+')':''}</span></div></div>`).join('')}</div></section>`}
 /* department picker used in every treatment entry form */
 const CAT_EXTRA={fill:FILL_TYPES.filter(x=>!/قلع|خلع/.test(x)),ext:['قلع بسيط','قلع جراحي','قلع ضرس عقل','قلع سن لبني','قلع جذر متبقي'],crown:['تلبيس زيركون','تلبيس بورسلين','تاج إيماكس','جسر 3 وحدات'],ortho:['تقويم معدني','تقويم شفاف','تقويم خزفي','مراجعة تقويم','مثبّت (ريتينر)'],filler:['فيلر شفاه','فيلر خدود','فيلر تحت العين','فيلر ذقن','بوتوكس','ميزوثيرابي','بلازما وجه'],other:[]};
-const procChips=k=>`<div class="proc-chips"><small>اختيار سريع:</small>${(CAT_EXTRA[k]||[]).map(x=>`<button type="button" class="chip pc-btn" data-act="fillProc" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
+/* quick-pick names per section (fillings, extraction…): the admin can rename, add, remove or reorder them; saved in settings */
+const procList=k=>{const o=((get('settings','app')||{}).procLists)||{};return Array.isArray(o[k])?o[k]:(CAT_EXTRA[k]||[])};
+const allProcNames=()=>[...new Set(PROCS.concat(...TX_CATS.map(([k])=>procList(k))))];
+const procChips=k=>`<div class="proc-chips" data-pk="${k}"><small>اختيار سريع:</small>${procList(k).map(x=>`<button type="button" class="chip pc-btn" data-act="fillProc" data-v="${esc(x)}">${esc(x)}</button>`).join('')}${isAdmin()?`<button type="button" class="chip pc-edit" data-act="procListEdit" data-k="${k}">${ic('edit',13)} تعديل القائمة</button>`:''}</div>`;
+/* the list editor opens on top of whatever form is open, so nothing typed there is lost */
+function procListEditor(k){if(!isAdmin())return noPerm();document.querySelector('.ple')?.remove();let rows=procList(k).slice();
+  const el=document.createElement('div');el.className='pk-sheet ple';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el);
+  const draw=()=>{el.innerHTML=`<div class="pk-scrim" data-x></div><div class="pk-box"><div class="pk-h"><b>قائمة ${esc(catLbl(k))}</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${ic('x')}</button></div>
+    <p class="muted" style="margin:0 16px 8px;font-size:12.5px">عدّل أي اسم، امسحه بـ ✕، أو رتّبه بالأسهم. العلاجات المسجّلة قبل ما تتغيّر.</p>
+    <div class="ple-l">${rows.map((x,i)=>`<div class="ple-r"><input value="${esc(x)}" data-i="${i}" aria-label="الاسم ${i+1}"><button type="button" class="icon-btn" data-up="${i}" aria-label="لفوگ" ${i?'':'disabled'}>↑</button><button type="button" class="icon-btn danger" data-del="${i}" aria-label="مسح">✕</button></div>`).join('')||'<p class="muted" style="margin:8px 16px">القائمة فارغة</p>'}</div>
+    <div class="ple-f"><button type="button" class="btn sm" data-add>${ic('plus',15)} إضافة اسم</button><button type="button" class="btn sm ghost" data-reset>القائمة الأصلية</button><span style="flex:1"></span><button type="button" class="btn sm primary" data-save>حفظ</button></div></div>`};
+  const sync=()=>{el.querySelectorAll('.ple-r input').forEach(inp=>rows[+inp.dataset.i]=inp.value)};
+  draw();
+  el.addEventListener('click',async e=>{const t=e.target.closest('button,[data-x]');if(!t)return;
+    if(t.hasAttribute('data-x')){el.remove();return}sync();
+    if(t.dataset.del!=null){rows.splice(+t.dataset.del,1);draw()}
+    else if(t.dataset.up!=null){const i=+t.dataset.up;if(i>0){[rows[i-1],rows[i]]=[rows[i],rows[i-1]];draw()}}
+    else if(t.hasAttribute('data-add')){rows.push('');draw();const l=el.querySelectorAll('.ple-r input');l[l.length-1]?.focus()}
+    else if(t.hasAttribute('data-reset')){rows=(CAT_EXTRA[k]||[]).slice();draw()}
+    else if(t.hasAttribute('data-save')){const clean=[...new Set(rows.map(x=>String(x||'').replace(/\s+/g,' ').trim()).filter(Boolean))];
+      const st=clone(get('settings','app')||{});st.id='app';st.procLists=Object.assign({},st.procLists||{},{[k]:clean});t.disabled=true;
+      try{await put('settings',st);el.remove();document.querySelectorAll(`.proc-chips[data-pk="${k}"]`).forEach(c=>c.outerHTML=procChips(k));refreshLists();toast('انحفظت قائمة '+catLbl(k),'good')}catch(err){t.disabled=false}}});
+}
+ACTIONS.procListEdit=d=>procListEditor(d.k);
 ACTIONS.fillProc=(d,el)=>{const f=el.closest('form');const inp=f&&(f.querySelector('#f_procedure')||f.querySelector('#f_fProc'));if(inp){inp.value=d.v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}))}};
 const orthoDatalists=()=>`<datalist id="dl-wires">${ORTHO_WIRES.map(w=>`<option value="${w}">`).join('')}</datalist><datalist id="dl-oextra">${ORTHO_EXTRAS.map(w=>`<option value="${w}">`).join('')}</datalist>`;
-const catDatalists=()=>TX_CATS.map(([k])=>`<datalist id="dl-procs-${k}">${[...new Set(PROCS.filter(p=>guessCat(p)===k).concat(CAT_EXTRA[k]||[]))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`).join('');
+const catDatalists=()=>TX_CATS.map(([k])=>`<datalist id="dl-procs-${k}">${[...new Set(procList(k).concat(PROCS.filter(p=>guessCat(p)===k)))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>`).join('');
 function catPickHTML(name,v,forName,id,attrs,manual){return `<div class="cat-pick ${manual||v&&id&&false?'manual':''}" ${id?`id="${id}"`:''} data-catfor="${esc(forName||'')}">${TX_CATS.map(([k,l,,c])=>`<label class="cat-opt" style="--cc:${c}"><input type="radio" name="${esc(name)}" value="${k}" ${v===k?'checked':''} ${attrs||''}><span class="cat-dot"></span>${esc(l)}</label>`).join('')}</div>`}
 /* typing the procedure picks the department (until the user picks one by hand); picking a department narrows the suggestions */
 document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||!/^dl-procs/.test(t.getAttribute('list')||''))return;const scope=t.closest('form,.op-card,.modal')||document;
