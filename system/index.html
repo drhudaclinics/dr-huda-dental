@@ -759,7 +759,7 @@ html.modal-open,html.modal-open body{overflow:hidden;overscroll-behavior:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="firebase-shim.js"></script>
-<script>window.APP_BUILD="20261223073036";</script>
+<script>window.APP_BUILD="20261223074023";</script>
 <script>
 "use strict";
 /* ---------- Constants ---------- */
@@ -1032,7 +1032,10 @@ function fixedItems(c){const k=c.costs||{};const out=[];const g=num(k.genAmps)*n
   for(const [key,cat,l] of [['transport','transport','أجور نقل العاملين'],['water','water','ماء'],['net','net','إنترنت واتصالات'],['clean','clean','تنظيف وضيافة'],['maint','maint','صيانة دورية'],['other','other',k.otherLabel||'مصروف شهري آخر']])if(num(k[key]))out.push({cat,amount:num(k[key]),note:l});
   return out}
 const payLabel=d=>d.payType==='salary'?`راتب ${fmt(d.salary)}`:d.payType==='mixed'?`راتب ${fmt(d.salary)} + ${num(d.percent)}%`:`نسبة ${num(d.percent)}%`;
-const docSalaryShare=(d,cid,extra)=>{if(d.payType==='percent'||d.active===false)return 0;const ids=new Set(d.clinicIds||[]);if(extra)ids.add(cid);return ids.has(cid)?num(d.salary)/Math.max(1,ids.size):0};
+/* a doctor's fixed salary is paid once, so it is charged to ONE clinic only: the one chosen on the doctor, else the first clinic he was linked to.
+   Linking him to more clinics never adds his salary again. */
+const salaryClinicOf=d=>{const cl=d.clinicIds||[];return d.salaryClinic&&cl.includes(d.salaryClinic)?d.salaryClinic:(cl[0]||'')};
+const docSalaryShare=(d,cid,extra)=>{if(d.payType==='percent'||d.active===false)return 0;const sc=salaryClinicOf(d)||(extra?cid:'');return sc===cid?num(d.salary):0};
 const fixedTotal=c=>sum(fixedItems(c),x=>x.amount);
 function pendingFixed(m){const out=[];for(const c of all('clinics')){if(c.active===false||!cf({clinicId:c.id})||since(c)>m)continue;const items=fixedItems(c).filter(it=>!all('expenses').some(e=>e.clinicId===c.id&&e.cat===it.cat&&monthOf(e.date)===m&&(it.cat!=='other'||e.note===it.note)));if(items.length)out.push([c,items])}return out}
 const since=x=>[monthOf(x.start||x.opened||''),monthOf(x.createdAt||'')].filter(Boolean).sort().pop()||'0000-00';
@@ -1047,7 +1050,7 @@ function doctorDue(d,month,cid){return M(`dd:${d.id}:${month}:${cid||''}`,()=>{
     for(const r of o.redos||[])if(monthOf(r.date)===month){if(r.bearer==='doctor')redoDoc+=num(r.cost);else if(r.bearer==='clinic')lab+=num(r.cost)}}
   const hasPct=d.payType==='percent'||d.payType==='mixed',hasSal=d.payType==='salary'||d.payType==='mixed';
   const base=Math.max(0,collected-(d.labDeduct?lab:0));const share=hasPct?base*num(d.percent)/100:0;
-  const cl=d.clinicIds||[];let salary=0;if(hasSal&&since(d)<=month){if(!cid)salary=num(d.salary);else if(cl.includes(cid))salary=num(d.salary)/cl.length}
+  const cl=d.clinicIds||[];let salary=0;if(hasSal&&since(d)<=month){if(!cid)salary=num(d.salary);else if(salaryClinicOf(d)===cid)salary=num(d.salary)}
   return {collected,lab,base,share,salary,redoDoc,due:Math.max(0,Math.round(share+salary-redoDoc))};
 })}
 function pl(month,cid){return M(`pl:${month}:${cid||''}`,()=>{
@@ -4003,7 +4006,7 @@ function plRange(rg,cid){return M('plr:'+rg.join('|')+':'+(cid||''),()=>{const f
       for(const x of payments())if(x.doctorId===d.id&&inS(x.date)&&f(x)&&!(x.t.legacy&&!x.t.legacyShare))col+=num(x.amount);
       for(const lo of all('labOrders')){if(lo.doctorId!==d.id||!f(lo))continue;if(inS(lo.sentDate))lab+=num(lo.cost);for(const r of lo.redos||[])if(inS(r.date)){if(r.bearer==='doctor')redo+=num(r.cost);else if(r.bearer==='clinic')lab+=num(r.cost)}}
       const pct=d.payType==='percent'||d.payType==='mixed',sal=d.payType==='salary'||d.payType==='mixed';const share=pct?Math.max(0,col-(d.labDeduct?lab:0))*num(d.percent)/100:0;
-      const cl=d.clinicIds||[];let salary=0;if(sal&&since(d)<=m){if(!cid)salary=num(d.salary);else if(cl.includes(cid))salary=num(d.salary)/cl.length}
+      const cl=d.clinicIds||[];let salary=0;if(sal&&since(d)<=m){if(!cid)salary=num(d.salary);else if(salaryClinicOf(d)===cid)salary=num(d.salary)}
       o.doctors+=Math.max(0,share+salary*fr-redo)}}
   ['rent','staff','doctors'].forEach(k=>o[k]=Math.round(o[k]));o.cost=o.opex+o.rent+o.staff+o.doctors+o.lab+o.supplies;o.net=o.revenue-o.cost;return o})}
 function clinicPerf(rg){return M('cperf:'+rg.join('|'),()=>{
@@ -4430,8 +4433,8 @@ function doctorForm(d){d=d||{};formModal({title:d.id?'تعديل بيانات ا
   {k:'name',label:'اسم الطبيب (بدون «د.»)',req:true,half:true},{k:'phone',label:'الهاتف',type:'tel',half:true},{k:'specialty',label:'الاختصاص',type:'select',opts:SPECS.map(s=>[s,s]),half:true},
   {k:'payType',label:'طريقة الأجر',type:'select',opts:PAY_TYPES,half:true},{k:'percent',label:'النسبة %',type:'number',min:0,max:100,half:true,show:v=>v.payType!=='salary'},{k:'salary',label:'الراتب الشهري',type:'money',half:true,show:v=>v.payType!=='percent'},
   {k:'labDeduct',label:'تُخصم كلفة المختبر من المحصّل قبل احتساب النسبة',type:'checkbox',show:v=>v.payType!=='salary'},
-  {k:'clinicIds',label:'العيادات التي يعمل بها',type:'checks',opts:optClinics()},{k:'showPrices',label:'يرى سعر العلاج والمتبقي على المريض لكل حالة في تقرير عمله (بدون مجاميع أو تقارير مالية)',type:'checkbox'},{k:'showDues',label:'يرى مستحقاته الشخصية فقط عند دخوله (بدون أي أرباح أو تقارير للعيادة)',type:'checkbox'},{k:'active',label:'يعمل حالياً',type:'checkbox'}],
-  values:Object.assign({payType:'percent',percent:40,active:true,labDeduct:true,showPrices:true,specialty:'أسنان عام'},d,{showPrices:!d||d.showPrices!==false}),
+  {k:'clinicIds',label:'العيادات التي يعمل بها',type:'checks',opts:optClinics()},{k:'salaryClinic',label:'الراتب الثابت ينحسب على عيادة',type:'select',opts:optClinics(),half:true,show:v=>v.payType!=='percent'&&(v.clinicIds||[]).length>1,hint:'الراتب ينحسب مرة وحدة بس، على هذه العيادة'},{k:'showPrices',label:'يرى سعر العلاج والمتبقي على المريض لكل حالة في تقرير عمله (بدون مجاميع أو تقارير مالية)',type:'checkbox'},{k:'showDues',label:'يرى مستحقاته الشخصية فقط عند دخوله (بدون أي أرباح أو تقارير للعيادة)',type:'checkbox'},{k:'active',label:'يعمل حالياً',type:'checkbox'}],
+  values:Object.assign({payType:'percent',percent:40,active:true,labDeduct:true,showPrices:true,specialty:'أسنان عام'},d,{showPrices:!d||d.showPrices!==false,salaryClinic:(d&&salaryClinicOf(d))||''}),
   danger:d.id?{onClick:()=>{if(all('treatments').some(t=>t.doctorId===d.id))return toast('للطبيب علاجات مسجلة. ألغِ خيار «يعمل حالياً» بدلاً من الحذف','warn');confirmBox('حذف الطبيب؟',async()=>{await del('doctors',d.id)})}}:null,
   onSubmit:async v=>{await put('doctors',Object.assign(clone(d),v,{percent:num(v.percent),salary:num(v.salary)}));toast('تم الحفظ')}})}
 function removeStaff(id){const s=get('staff',id);if(!s)return;confirmBox(`حذف ${s.name} نهائياً؟${s.userId||s.loginEmail?' سيُقطع دخولها للنظام فوراً.':''} سجل الرواتب المصروفة سابقاً يبقى. إذا تريد فقط إيقافها مؤقتاً استخدم «إيقاف الدخول».`,async()=>{
